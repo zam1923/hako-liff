@@ -82,7 +82,8 @@ function bar(x, col) { return '<div class="track"><i style="width:' + Math.max(0
 function board(D) {
   var h = '';
   if (D.cur) h += '<div class="card sit"><b>いまの場面: ' + esc(D.cur.n) + '</b>' + esc(D.cur.sit) + '</div>';
-  if (D.fin) h += '<div class="card"><h2>30歳の結果</h2><div class="tri"><div><span>富</span><b>' + D.tri.wealth + '</b><span>万円</span></div><div><span>名声</span><b>' + D.tri.fame + '</b></div><div><span>力</span><b>' + D.tri.power + '</b></div></div></div>';
+  if (D.fin && D.end) h += '<div class="card"><h2>30歳の結果(同い年の中で)</h2><div class="tri"><div><span>年収</span><b>上位' + D.end.inc.top + '%</b><span>' + D.end.inc.v + '万円</span></div><div><span>貯金</span><b>上位' + D.end.sav.top + '%</b><span>' + D.end.sav.v + '万円</span></div><div><span>名声</span><b>上位' + D.end.fame.top + '%</b></div></div></div>';
+  if (D.fut && D.fut.length && !D.fin) h += '<div class="card"><h2>30歳の見通し(Jev の読み)</h2>' + D.fut.map(function (x) { return x.v == null ? '' : '<div class="row"><div class="top"><span>' + esc(x.n) + '</span><b>' + Math.round(x.v * 100) + '%</b></div>' + bar(x.v) + '</div>'; }).join('') + '</div>';
   h += '<div class="card"><h2>いまの暮らし</h2><dl class="facts"><dt>所属</dt><dd>' + esc(D.where) + '</dd><dt>貯金</dt><dd>' + D.money + '万円</dd>' + (D.income ? '<dt>年収</dt><dd>' + D.income + '万円</dd>' : '') +
     (D.married ? '<dt>家族</dt><dd>結婚している' + (D.partner ? '(' + esc(D.partner) + ')' : '') + '</dd>' : D.partner ? '<dt>恋人</dt><dd>' + esc(D.partner) + '</dd>' : '') + '<dt>住まい</dt><dd>' + esc(D.area) + '</dd></dl></div>';
   h += '<div class="card"><h2>力(同い年の中で)</h2>' + D.skills.map(function (x) { return '<div class="row"><div class="top"><span>' + esc(x.n) + '</span><b>' + esc(x.w) + ' <span class="muted" style="font-size:12px">' + x.v + '</span></b></div>' + bar(x.x) + '</div>'; }).join('') + '</div>';
@@ -99,8 +100,8 @@ function chronTab(D) {
 function helpTab() {
   return '<div class="card help"><h2>遊び方</h2>' +
     '<p>12歳から30歳まで、ひとりの人生を生きます。家庭はくじ引きで決まります。</p>' +
-    '<p>場面ごとに、A〜D の4つの行動がその場で作られます。押して選んでください。告白や面接のように「言葉が勝負」の山場では、自分の言葉で書いて送ります。</p>' +
-    '<p>どうなるかを決めるのは、確率AIの Jev だけです。Jev が読んだ5つの確率(大成功〜大失敗)で、くじを引きます。</p>' +
+    '<p>選ぶのは、人生が変わる分かれ道だけ。A〜D のどれを選んでも、何かを失います。告白や面接のように「言葉が勝負」の場面では、自分の言葉で書いて送ります。分かれ道のあいだの月日は一気に進み、そのあいだに大事件が起きることもあります。</p>' +
+    '<p>どうなるかを決めるのは、確率AIの Jev だけです。Jev が読んだ5つの確率(大成功〜大失敗)で、くじを引きます。選ぶたびに、30歳の見通し(年収・結婚・満足度)も Jev が読み直します。</p>' +
     '<h2>メニュー</h2><p><b>中学生から/高校生から/大学生から</b>: 同じ人を、その時点からやり直します。過去は同じで、その先は引き直し。</p>' +
     '<p><b>盤面</b>: いまの力・お金・出会った人・これまでの出来事。</p><p><b>新しい人生をはじめる</b>: 別の家庭・別の人で、最初から。</p></div>';
 }
