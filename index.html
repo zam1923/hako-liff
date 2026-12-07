@@ -139,7 +139,7 @@ function wishCard(D) {
   var d = W.p != null && prev != null ? Math.round((W.p - prev) * 100) : 0;
   var h = '<div class="card hero"><h2>いまの願い</h2><div class="wish">' + esc(W.t) + '</div>';
   h += '<div class="pct"><span class="big">' + pc(W.p) + '</span><span class="by">' + esc(W.by) + '歳までにかなう見込み(Jev の読み)</span></div>';
-  if (d) h += '<div class="delta ' + (d > 0 ? 'up' : 'down') + '">この前の章から ' + (d > 0 ? '▲' : '▼') + Math.abs(d) + 'ポイント</div>';
+  if (d) h += '<div class="delta ' + (d > 0 ? 'up' : 'down') + '">最後の章で ' + (d > 0 ? '▲' : '▼') + Math.abs(d) + 'ポイント</div>';
   h += spark(same, W.p);
   if (same.length > 1) h += '<div class="muted" style="font-size:12px;margin-top:2px">この願いを持ってから ' + same.length + ' 章ぶんの動き</div>';
   return h + '</div>';
@@ -155,13 +155,13 @@ function chapCard(D) {
   if (c && c.ev && c.ev.length) h += '<ul class="ev" style="margin-top:8px">' + c.ev.slice(0, 4).map(function (e) { return '<li>▶ ' + esc(e) + '</li>'; }).join('') + '</ul>';
   return h + '</div>';
 }
-var OC = { '大成功': 'var(--good)', '成功': '#5fae7f', 'ふつう': '#b08a6a', '失敗': '#d36a4f', '大失敗': 'var(--bad)' };
+var OC = { '大成功': ['大成功', 'var(--good)'], 'うまくいった': ['うまく', '#5fae7f'], 'どちらとも言えない': ['どちらとも', '#b08a6a'], 'うまくいかなかった': ['だめ', '#d36a4f'], '大失敗': ['大失敗', 'var(--bad)'] };
 function evLine(x) {
   var t = String(x.t), m;
   var mon = (String(x.a).match(/(\d+)か月/) || [])[1];
   var head = '<span class="m">' + (mon ? mon + 'か月' : 'はじめ') + '</span>';
   if ((m = t.match(/^願い[:：]「(.*)」$/))) return '<li>' + head + '<span class="w">🌟 願いを「' + esc(m[1]) + '」にした</span></li>';
-  if ((m = t.match(/^「([\s\S]*?)」→ ?(大成功|成功|ふつう|大失敗|失敗)。?([\s\S]*)$/))) return '<li>' + head + '<span class="act">' + esc(m[1]) + '</span><span class="oc" style="background:' + (OC[m[2]] || 'var(--sub)') + '">' + m[2] + '</span>' + (m[3] ? '<span class="res">' + esc(m[3]) + '</span>' : '') + '</li>';
+  if ((m = t.match(/^「([\s\S]*)」→ ?(大成功|うまくいった|どちらとも言えない|うまくいかなかった|大失敗)。?([\s\S]*)$/))) { var o = OC[m[2]]; return '<li>' + head + '<span class="act">' + esc(m[1].replace(/^「([^「」]*)」$/, '$1')) + '</span><span class="oc" style="background:' + o[1] + '">' + o[0] + '</span>' + (m[3] ? '<span class="res">' + esc(m[3]) + '</span>' : '') + '</li>'; }
   if ((m = t.match(/^([^「:：]{2,10})[:：] ?([\s\S]+)$/))) return '<li>' + head + '<span class="ms">' + esc(m[1]) + '</span>: ' + esc(m[2]) + '</li>';
   return '<li>' + head + esc(t) + '</li>';
 }
