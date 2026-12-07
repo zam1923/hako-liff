@@ -65,6 +65,25 @@ svg text{font-family:inherit}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .tri div{background:var(--track);border-radius:12px;padding:10px 4px}
 .tri b{display:block;font-size:20px;font-weight:900}.tri span{font-size:12px;color:var(--sub);font-weight:800}
+
+.hero{background:linear-gradient(160deg,#fff8ee 0%,#fde9d6 100%)}
+.wish{font-size:20px;font-weight:900;line-height:1.4;margin:2px 0 10px}
+.pct{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pct .big{font-size:46px}
+.pct .by{font-size:13px;color:var(--sub);font-weight:800}
+.spark{display:block;width:100%;height:64px;margin-top:10px}
+.state{font-size:14px;font-weight:800;line-height:1.6}
+.state .dot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.yr{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}
+.yr b{font-size:22px;font-weight:900}.yr span{font-size:12px;color:var(--sub);font-weight:800}
+.ev{list-style:none;margin:0;padding:0}
+.ev li{padding:8px 0 8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}
+.ev li:first-child{border-top:0}
+.ev .m{font-size:11px;color:var(--sub);font-weight:800;margin-right:6px}
+.ev .w{color:var(--acc);font-weight:900}
+.ev .ms{font-weight:900}
+.oc{display:inline-block;font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;margin-left:4px;color:#fffaf3;vertical-align:1px}
+.ev .act{font-weight:800}.ev .res{display:block;color:var(--sub);font-size:13px}
 </style>
 </head>
 <body>
@@ -81,8 +100,6 @@ function bar(x, col) { return '<div class="track"><i style="width:' + Math.max(0
 
 function board(D) {
   var h = '';
-  if (D.cur) h += '<div class="card sit"><b>いまの場面: ' + esc(D.cur.n) + '</b>' + esc(D.cur.sit) + '</div>';
-  if (D.fin && D.end) h += '<div class="card"><h2>30歳の結果(同い年の中で)</h2><div class="tri"><div><span>年収</span><b>上位' + D.end.inc.top + '%</b><span>' + D.end.inc.v + '万円</span></div><div><span>貯金</span><b>上位' + D.end.sav.top + '%</b><span>' + D.end.sav.v + '万円</span></div><div><span>名声</span><b>上位' + D.end.fame.top + '%</b></div></div></div>';
   if (D.fut && D.fut.length && !D.fin) h += '<div class="card"><h2>30歳の見通し(Jev の読み)</h2>' + D.fut.map(function (x) { return x.v == null ? '' : '<div class="row"><div class="top"><span>' + esc(x.n) + '</span><b>' + Math.round(x.v * 100) + '%</b></div>' + bar(x.v) + '</div>'; }).join('') + '</div>';
   h += '<div class="card"><h2>いまの暮らし</h2><dl class="facts"><dt>所属</dt><dd>' + esc(D.where) + '</dd><dt>貯金</dt><dd>' + D.money + '万円</dd>' + (D.income ? '<dt>年収</dt><dd>' + D.income + '万円</dd>' : '') +
     (D.married ? '<dt>家族</dt><dd>結婚している' + (D.partner ? '(' + esc(D.partner) + ')' : '') + '</dd>' : D.partner ? '<dt>恋人</dt><dd>' + esc(D.partner) + '</dd>' : '') + '<dt>住まい</dt><dd>' + esc(D.area) + '</dd></dl></div>';
@@ -92,27 +109,87 @@ function board(D) {
   h += '<div class="card"><h2>家庭(くじ引き)</h2><p style="font-size:14px;line-height:1.7;margin:0">' + esc(D.fam.line) + '<br>世帯年収 ' + D.fam.inc + '万円</p></div>';
   return h;
 }
-function chronTab(D) {
-  var h = '<div class="card"><h2>出来事(新しい順)</h2>' + (D.log.length ? '<ul class="chron">' + D.log.map(function (x) { return '<li><span class="a">' + esc(x.a) + '</span><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted" style="font-size:14px;margin:0">まだ、決着した場面はありません。</p>') + '</div>';
-  if (D.kid && D.kid.length) h += '<div class="card"><h2>12歳までのこと</h2><ul class="chron">' + D.kid.map(function (x) { return '<li><span class="a">' + (x.a ? esc(x.a) + '歳' : '') + '</span><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ul></div>';
-  return h;
-}
 function helpTab() {
   return '<div class="card help"><h2>遊び方</h2>' +
     '<p>12歳から30歳まで、ひとりの人生を生きます。家庭はくじ引きで決まります。</p>' +
-    '<p>時間は現実と一緒に流れます。現実の1日で、ゲームの中は1か月。開いていない間も人生は進み、開くとその間の出来事と、いまの場面が届きます。場面ごとに A〜D から選ぶか、言葉が勝負の場面では自分の言葉で書いて送ります。</p>' +
-    '<p>どうなるかを決めるのは、確率AIの Jev だけです。Jev が読んだ5つの確率(大成功〜大失敗)で、くじを引きます。選ぶたびに、30歳の見通し(年収・結婚・満足度)も Jev が読み直します。</p>' +
-    '<h2>メニュー</h2><p><b>中学生から/高校生から/大学生から</b>: 同じ人を、その時点からやり直します。過去は同じで、その先は引き直し。</p>' +
-    '<p><b>盤面</b>: いまの力・お金・出会った人・これまでの出来事。</p><p><b>新しい人生をはじめる</b>: 別の家庭・別の人で、最初から。</p></div>';
+    '<p>現実の1日が、ゲームの中の1か月。1日に1章ずつ届きます。1章のやりとりは3回まで(大成功・大失敗ならその場で決着)。章が終わると、その月のまとめカードが届いて、続きは明日です。質問はいつでもできます。</p>' +
+    '<p>「いまの願い」を1つ持ちます。確率AIの Jev が、その願いがかなう見込みを毎章読みます。どうなるかを決めるのは Jev だけです。</p>' +
+    '<p>選択肢の絵文字は、その行動が何に効くかの印です(📚学力・💬人間関係・💴お金・❤️恋・🧠こころ)。良し悪しは出しません。自分の言葉で書いて送ることもできます。</p>' +
+    '<h2>メニュー</h2><p><b>今日の章</b>: 今日の1か月を始める・続ける。<b>盤面</b>: このページ。<b>いまの状況</b>: トークで今の様子を聞く。<b>願い</b>: 願いを変える。<b>やり直す</b>: 中学・高校・大学のはじめから、同じ過去でやり直す。<b>新しい人生</b>: 別の家庭・別の人で最初から。</p></div>';
 }
-var TAB = (location.search.match(/[?&]tab=(\w+)/) || [])[1] || 'board', DATA = null;
-var TABS = [['board', '盤面'], ['chron', '年表'], ['help', '使い方']];
+
+function pc(v) { return v == null ? '—' : Math.round(v * 100) + '%'; }
+function spark(H, cur) {
+  var pts = H.filter(function (x) { return x.p != null; }).map(function (x) { return x.p; });
+  if (cur != null && (!pts.length || pts[pts.length - 1] !== cur)) pts.push(cur);
+  if (pts.length < 2) return '';
+  var W = 300, Ht = 64, n = pts.length, P = 6;
+  var xy = pts.map(function (v, i) { return [P + (W - 2 * P) * i / (n - 1), P + (Ht - 2 * P) * (1 - v)]; });
+  var d = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+  var last = xy[n - 1];
+  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + Ht + '" preserveAspectRatio="none" aria-label="願いの見込みの動き">' +
+    '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + (Ht / 2) + '" y2="' + (Ht / 2) + '" stroke="var(--line)" stroke-dasharray="3 4"/>' +
+    '<path d="' + d + '" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4" fill="var(--acc)"/></svg>';
+}
+function wishCard(D) {
+  var W = D.wish, H = D.whist || [];
+  if (!W) return '<div class="card hero"><h2>いまの願い</h2><p style="font-size:15px;line-height:1.7;margin:0">まだ願いがありません。<br>トークで「願いを変える」と送るか、メニューの「願い」から決めてください。Jev が、その願いがかなう見込みを毎月読みます。</p></div>';
+  var same = H.filter(function (x) { return x.w === W.t; }), prev = same.length ? same[same.length - 1].p0 : null;
+  var d = W.p != null && prev != null ? Math.round((W.p - prev) * 100) : 0;
+  var h = '<div class="card hero"><h2>いまの願い</h2><div class="wish">' + esc(W.t) + '</div>';
+  h += '<div class="pct"><span class="big">' + pc(W.p) + '</span><span class="by">' + esc(W.by) + '歳までにかなう見込み(Jev の読み)</span></div>';
+  if (d) h += '<div class="delta ' + (d > 0 ? 'up' : 'down') + '">この前の章から ' + (d > 0 ? '▲' : '▼') + Math.abs(d) + 'ポイント</div>';
+  h += spark(same, W.p);
+  if (same.length > 1) h += '<div class="muted" style="font-size:12px;margin-top:2px">この願いを持ってから ' + same.length + ' 章ぶんの動き</div>';
+  return h + '</div>';
+}
+function chapCard(D) {
+  if (D.fin) return '';
+  var c = D.chap, t, col;
+  if (c && c.open) { t = '今日の章は途中です。LINE にもどって続きを選んでください。'; col = 'var(--acc)'; }
+  else if (c && c.today) { t = '今日の章はおわりました。次の1か月は明日届きます。'; col = 'var(--good)'; }
+  else { t = '今日の章が届いています。メニューの「今日の章」から始めてください。'; col = 'var(--acc)'; }
+  var h = '<div class="card"><h2>今日の章</h2><div class="state"><span class="dot" style="background:' + col + '"></span>' + t + '</div>';
+  if (D.cur && D.cur.sit) h += '<p style="font-size:14px;line-height:1.7;margin:10px 0 0">' + esc(D.cur.sit) + '</p>';
+  if (c && c.ev && c.ev.length) h += '<ul class="ev" style="margin-top:8px">' + c.ev.slice(0, 4).map(function (e) { return '<li>▶ ' + esc(e) + '</li>'; }).join('') + '</ul>';
+  return h + '</div>';
+}
+var OC = { '大成功': 'var(--good)', '成功': '#5fae7f', 'ふつう': '#b08a6a', '失敗': '#d36a4f', '大失敗': 'var(--bad)' };
+function evLine(x) {
+  var t = String(x.t), m;
+  var mon = (String(x.a).match(/(\d+)か月/) || [])[1];
+  var head = '<span class="m">' + (mon ? mon + 'か月' : 'はじめ') + '</span>';
+  if ((m = t.match(/^願い[:：]「(.*)」$/))) return '<li>' + head + '<span class="w">🌟 願いを「' + esc(m[1]) + '」にした</span></li>';
+  if ((m = t.match(/^「([\s\S]*?)」→ ?(大成功|成功|ふつう|大失敗|失敗)。?([\s\S]*)$/))) return '<li>' + head + '<span class="act">' + esc(m[1]) + '</span><span class="oc" style="background:' + (OC[m[2]] || 'var(--sub)') + '">' + m[2] + '</span>' + (m[3] ? '<span class="res">' + esc(m[3]) + '</span>' : '') + '</li>';
+  if ((m = t.match(/^([^「:：]{2,10})[:：] ?([\s\S]+)$/))) return '<li>' + head + '<span class="ms">' + esc(m[1]) + '</span>: ' + esc(m[2]) + '</li>';
+  return '<li>' + head + esc(t) + '</li>';
+}
+function album(D) {
+  var L = D.log || [], G = {}, keys = [];
+  L.forEach(function (x) { var y = x.y != null ? x.y : parseInt(x.a, 10); if (!(y in G)) { G[y] = []; keys.push(y); } G[y].push(x); });
+  var h = '';
+  if (!keys.length) h += '<div class="card"><h2>人生の年表</h2><p class="muted" style="font-size:14px;margin:0">まだ、決着した場面はありません。</p></div>';
+  keys.forEach(function (y) {
+    h += '<div class="card"><div class="yr"><b>' + y + '歳</b><span>' + (D.year && D.age ? (D.year - (parseInt(D.age, 10) - y)) + '年' : '') + '・' + G[y].length + 'の出来事</span></div><ul class="ev">' + G[y].map(evLine).join('') + '</ul></div>';
+  });
+  if (D.kid && D.kid.length) h += '<div class="card"><h2>12歳までのこと</h2><ul class="chron">' + D.kid.map(function (x) { return '<li><span class="a">' + (x.a ? esc(x.a) + '歳' : '') + '</span><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ul></div>';
+  return h;
+}
+function lifeTab(D) {
+  var h = '';
+  if (D.fin && D.end) h += '<div class="card"><h2>30歳の結果(同い年の中で)</h2><div class="tri"><div><span>年収</span><b>上位' + D.end.inc.top + '%</b><span>' + D.end.inc.v + '万円</span></div><div><span>貯金</span><b>上位' + D.end.sav.top + '%</b><span>' + D.end.sav.v + '万円</span></div><div><span>名声</span><b>上位' + D.end.fame.top + '%</b></div></div></div>';
+  return h + wishCard(D) + chapCard(D) + album(D);
+}
+var TAB = (location.search.match(/[?&]tab=(\w+)/) || [])[1] || 'life', DATA = null;
+if (TAB === 'board' || TAB === 'chron') TAB = 'life';   // リッチメニューの「盤面」は ?tab=board で来る
+var TABS = [['life', '人生'], ['stats', '力とお金'], ['help', '使い方']];
 function setTab(t) { TAB = t; show(DATA); window.scrollTo(0, 0); }
 function render(D) {
   var h = '<div class="brand">確率AI「30年の箱庭」</div>';
   if (!D.none) h += '<div class="head"><h1>' + esc(D.name) + '</h1><span class="meta">' + esc(D.age) + '・' + esc(D.grade) + '・' + esc(D.year) + '年</span></div>';
   h += '<div class="tabs">' + TABS.map(function (t) { return '<button class="' + (TAB === t[0] ? 'on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
-  h += TAB === 'help' ? helpTab() : D.none ? '<div class="msg">まだ人生が始まっていません。<br>トークで「新しい人生をはじめる」と送るか、メニューの「新しい人生をはじめる」を押してください。</div>' : TAB === 'chron' ? chronTab(D) : board(D);
+  h += TAB === 'help' ? helpTab() : D.none ? '<div class="msg">まだ人生が始まっていません。<br>トークで「新しい人生をはじめる」と送るか、メニューの「新しい人生をはじめる」を押してください。</div>' : TAB === 'stats' ? board(D) : lifeTab(D);
   h += '<button class="btn" onclick="closeApp()">LINE にもどる</button>';
   $app.innerHTML = h;
 }
