@@ -125,13 +125,15 @@ function spark(H, cur) {
   if (cur != null && (!pts.length || pts[pts.length - 1] !== cur)) pts.push(cur);
   if (pts.length < 2) return '';
   var W = 300, Ht = 64, n = pts.length, P = 6;
-  var xy = pts.map(function (v, i) { return [P + (W - 2 * P) * i / (n - 1), P + (Ht - 2 * P) * (1 - v)]; });
+  var lo = Math.max(0, Math.min.apply(null, pts) - 0.08), hi = Math.min(1, Math.max.apply(null, pts) + 0.08); if (hi - lo < 0.2) { var c = (hi + lo) / 2; lo = Math.max(0, c - 0.1); hi = Math.min(1, c + 0.1); }
+  var xy = pts.map(function (v, i) { return [P + 26 + (W - 2 * P - 52) * i / (n - 1), P + 4 + (Ht - 2 * P - 8) * (hi - v) / (hi - lo)]; });
   var d = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
   var last = xy[n - 1];
   return '<svg class="spark" viewBox="0 0 ' + W + ' ' + Ht + '" aria-label="願いの見込みの動き">' +
-    '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + (Ht / 2) + '" y2="' + (Ht / 2) + '" stroke="var(--line)" stroke-dasharray="3 4"/>' +
+    '<text x="0" y="' + (xy[0][1] + 4).toFixed(1) + '" font-size="11" font-weight="800" fill="var(--sub)">' + Math.round(pts[0] * 100) + '%</text>' +
+    '<text x="' + W + '" y="' + (last[1] + 4).toFixed(1) + '" font-size="11" font-weight="800" fill="var(--acc)" text-anchor="end">' + Math.round(pts[n - 1] * 100) + '%</text>' +
     '<path d="' + d + '" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
-    '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4" fill="var(--acc)"/></svg>';
+    xy.map(function (q, i) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (i === n - 1 ? 4.5 : 2.5) + '" fill="var(--acc)"/>'; }).join('') + '</svg>';
 }
 function wishCard(D) {
   var W = D.wish, H = D.whist || [];
