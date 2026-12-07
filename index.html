@@ -71,7 +71,7 @@ svg text{font-family:inherit}
 .pct{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .pct .big{font-size:46px}
 .pct .by{font-size:13px;color:var(--sub);font-weight:800}
-.spark{display:block;width:100%;height:64px;margin-top:10px}
+.spark{display:block;width:100%;height:auto;margin-top:10px}
 .state{font-size:14px;font-weight:800;line-height:1.6}
 .state .dot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px;vertical-align:1px}
 .yr{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}
@@ -121,13 +121,14 @@ function helpTab() {
 function pc(v) { return v == null ? '—' : Math.round(v * 100) + '%'; }
 function spark(H, cur) {
   var pts = H.filter(function (x) { return x.p != null; }).map(function (x) { return x.p; });
+  if (H.length && H[0].p0 != null) pts.unshift(H[0].p0);
   if (cur != null && (!pts.length || pts[pts.length - 1] !== cur)) pts.push(cur);
   if (pts.length < 2) return '';
   var W = 300, Ht = 64, n = pts.length, P = 6;
   var xy = pts.map(function (v, i) { return [P + (W - 2 * P) * i / (n - 1), P + (Ht - 2 * P) * (1 - v)]; });
   var d = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
   var last = xy[n - 1];
-  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + Ht + '" preserveAspectRatio="none" aria-label="願いの見込みの動き">' +
+  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + Ht + '" aria-label="願いの見込みの動き">' +
     '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + (Ht / 2) + '" y2="' + (Ht / 2) + '" stroke="var(--line)" stroke-dasharray="3 4"/>' +
     '<path d="' + d + '" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
     '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4" fill="var(--acc)"/></svg>';
