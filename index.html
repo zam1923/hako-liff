@@ -84,6 +84,24 @@ svg text{font-family:inherit}
 .ev .ms{font-weight:900}
 .oc{display:inline-block;font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;margin-left:4px;color:#fffaf3;vertical-align:1px}
 .ev .act{font-weight:800}.ev .res{display:block;color:var(--sub);font-size:13px}
+.ap{position:relative;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font-family:inherit;font-size:12px;font-weight:900;padding:3px 11px;border-radius:999px;margin-left:10px;vertical-align:1px;cursor:pointer;line-height:1.5}
+.ap::after{content:"";position:absolute;inset:-12px -8px}
+.apwarn{margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--track);font-size:13px;font-weight:800;color:var(--ink)}
+.ap:active{background:var(--acc);color:#fffaf3}
+.apnote{font-size:12px;color:var(--sub);line-height:1.6;margin:8px 0 0}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(90,50,27,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:18px;font-weight:900}
+.sheet .now{font-size:13px;color:var(--sub);font-weight:800}
+.sheet textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;margin-top:10px;resize:vertical}
+.sheet textarea:focus{outline:none;border-color:var(--acc)}
+.verdict{font-size:24px;font-weight:900;margin:10px 0 2px}
+.vals{font-size:16px;font-weight:900}
+.chips{display:flex;gap:4px;margin-top:10px}
+.chips div{flex:1;text-align:center;border-radius:10px;padding:6px 2px;background:var(--track);font-size:11px;color:var(--sub);font-weight:800;line-height:1.3}
+.chips div b{display:block;font-size:13px}
+.chips div.me{color:#fffaf3}
+.btn:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -101,11 +119,12 @@ function bar(x, col) { return '<div class="track"><i style="width:' + Math.max(0
 function board(D) {
   var h = '';
   if (D.fut && D.fut.length && !D.fin) h += '<div class="card"><h2>30歳の見通し(Jev の読み)</h2>' + D.fut.map(function (x) { return x.v == null ? '' : '<div class="row"><div class="top"><span>' + esc(x.n) + '</span><b>' + Math.round(x.v * 100) + '%</b></div>' + bar(x.v) + '</div>'; }).join('') + '</div>';
-  h += '<div class="card"><h2>いまの暮らし</h2><dl class="facts"><dt>所属</dt><dd>' + esc(D.where) + '</dd><dt>貯金</dt><dd>' + D.money + '万円</dd>' + (D.income ? '<dt>年収</dt><dd>' + D.income + '万円</dd>' : '') +
+  h += '<div class="card"><h2>いまの暮らし</h2><dl class="facts"><dt>所属</dt><dd>' + esc(D.where) + '</dd><dt>貯金</dt><dd>' + D.money + '万円' + apBtn(D, '貯金') + '</dd>' + (D.income ? '<dt>年収</dt><dd>' + D.income + '万円' + apBtn(D, '年収') + '</dd>' : '') +
     (D.married ? '<dt>家族</dt><dd>結婚している' + (D.partner ? '(' + esc(D.partner) + ')' : '') + '</dd>' : D.partner ? '<dt>恋人</dt><dd>' + esc(D.partner) + '</dd>' : '') + '<dt>住まい</dt><dd>' + esc(D.area) + '</dd></dl></div>';
-  h += '<div class="card"><h2>力(同い年の中で)</h2>' + D.skills.map(function (x) { return '<div class="row"><div class="top"><span>' + esc(x.n) + '</span><b>' + esc(x.w) + ' <span class="muted" style="font-size:12px">' + x.v + '</span></b></div>' + bar(x.x) + '</div>'; }).join('') + '</div>';
-  h += '<div class="card"><h2>こころと、まわり</h2>' + D.gauges.map(function (x) { return '<div class="row"><div class="top"><span>' + esc(x.n) + '</span><b>' + x.v + '</b></div>' + bar(x.x, x.n === 'メンタル' && x.v < 35 ? 'var(--bad)' : '') + '</div>'; }).join('') + '</div>';
+  h += '<div class="card"><h2>力(同い年の中で)</h2>' + D.skills.map(function (x) { return '<div class="row"><div class="top"><span class="lab">' + esc(x.n) + apBtn(D, x.n) + '</span><b>' + esc(x.w) + ' <span class="muted" style="font-size:12px">' + x.v + '</span></b></div>' + bar(x.x) + '</div>'; }).join('') + '</div>';
+  h += '<div class="card"><h2>こころと、まわり</h2>' + D.gauges.map(function (x) { return '<div class="row"><div class="top"><span class="lab">' + esc(x.n) + apBtn(D, x.n) + '</span><b>' + x.v + '</b></div>' + bar(x.x, x.n === 'メンタル' && x.v < 35 ? 'var(--bad)' : '') + '</div>'; }).join('') + '</div>';
   if (D.people && D.people.length) h += '<div class="card"><h2>出会った人</h2><ul class="rows">' + D.people.map(function (p) { return '<li><span class="n">' + esc(p.name) + '</span> <span class="s">' + esc(p.role) + '</span></li>'; }).join('') + '</ul></div>';
+  if (D.appeal && !D.fin) h += apCard(D);
   h += '<div class="card"><h2>家庭(くじ引き)</h2><p style="font-size:14px;line-height:1.7;margin:0">' + esc(D.fam.line) + '<br>世帯年収 ' + D.fam.inc + '万円</p></div>';
   return h;
 }
@@ -115,7 +134,7 @@ function helpTab() {
     '<p>現実の1日が、ゲームの中の1か月。1日に1章ずつ届きます。1章のやりとりは3回まで(大成功・大失敗ならその場で決着)。章が終わると、その月のまとめカードが届いて、続きは明日です。質問はいつでもできます。</p>' +
     '<p>「いまの願い」を1つ持ちます。確率AIの Jev が、その願いがかなう見込みを毎章読みます。どうなるかを決めるのは Jev だけです。</p>' +
     '<p>選択肢の絵文字は、その行動が何に効くかの印です(📚学力・💬人間関係・💴お金・❤️恋・🧠こころ)。良し悪しは出しません。自分の言葉で書いて送ることもできます。</p>' +
-    '<h2>メニュー</h2><p><b>今日の章</b>: 今日の1か月を始める・続ける。<b>盤面</b>: このページ。<b>いまの状況</b>: トークで今の様子を聞く。<b>願い</b>: 願いを変える。<b>やり直す</b>: 中学・高校・大学のはじめから、同じ過去でやり直す。<b>新しい人生</b>: 別の家庭・別の人で最初から。</p></div>';
+    '<h2>メニュー</h2><p><b>今日の章</b>: 今日の1か月を始める・続ける。<b>盤面</b>: このページ。<b>いまの状況</b>: トークで今の様子を聞く。<b>願い</b>: 願いを変える。<b>やり直す</b>: 中学・高校・大学のはじめから、同じ過去でやり直す。<b>新しい人生</b>: 別の家庭・別の人で最初から。</p><h2>異議申し立て</h2><p>「力とお金」の数字がおかしいと思ったら、横の「異議あり」から理由を書いて申し立てられます。トークで「異議 学力 理由」と送ってもかまいません。Jev がこれまでの年表を証拠に読みなおし、上がることも、下がることも、そのままのこともあります。1日1回まで。</p></div>';
 }
 
 function pc(v) { return v == null ? '—' : Math.round(v * 100) + '%'; }
@@ -184,6 +203,88 @@ function lifeTab(D) {
   if (D.fin && D.end) h += '<div class="card"><h2>30歳の結果(同い年の中で)</h2><div class="tri"><div><span>年収</span><b>上位' + D.end.inc.top + '%</b><span>' + D.end.inc.v + '万円</span></div><div><span>貯金</span><b>上位' + D.end.sav.top + '%</b><span>' + D.end.sav.v + '万円</span></div><div><span>名声</span><b>上位' + D.end.fame.top + '%</b></div></div></div>';
   return h + wishCard(D) + chapCard(D) + album(D);
 }
+
+// ---------- 異議申し立て: 数字の横の「異議あり」から。Jev が年表を証拠に読みなおす。1日1回 ----------
+var TOKEN = null, AP = null;
+var APEX = { 学力: '定期テストは毎回、学年10位以内だった', 運動: '毎朝走っていて、持久走で学年3位だった', 見た目: '美容院に通いはじめて、ほめられることが増えた', 面白さ: 'クラスでよく笑いをとっている', メンタル: '最近ずっと眠れていない', 人脈: '部活と塾で友だちがたくさんできた', 評判: '先生にほめられることが多い', 経歴: '生徒会に入った', 貯金: 'お年玉をぜんぶ貯めている', 年収: '先月から昇給した' };
+function apBtn(D, k) {
+  if (!D.appeal || !D.appeal.left || D.fin || !D.appeal.items.some(function (x) { return x.n === k; })) return '';
+  return '<button class="ap" data-k="' + esc(k) + '" onclick="apOpen(this.dataset.k)" aria-label="' + esc(k) + 'に異議を申し立てる">異議あり</button>';
+}
+function apCard(D) {
+  var A = D.appeal, h = '<div class="card"><h2>⚖️ 異議申し立て</h2>';
+  h += '<p class="apnote" style="margin-top:0">' + (A.left ? '数字がおかしいと思ったら、横の「異議あり」から理由を書いて申し立てられます。Jev がこれまでの年表を証拠に読みなおします。上がる・そのまま・下がる、どれもあり。1日1回まで。' : '今日の異議申し立ては使いました。また明日、申し立てられます。') + '</p>';
+  if (A.hist && A.hist.length) h += '<ul class="rows" style="margin-top:8px">' + A.hist.map(function (x) { var c = x.to > x.from ? 'up' : x.to < x.from ? 'down' : 'muted'; return '<li><span class="n">' + esc(x.k) + ' ' + x.from + apUnit(x.k) + (x.to !== x.from ? '→' + x.to + apUnit(x.k) : 'のまま') + '</span> <span class="' + c + '" style="font-weight:900;font-size:12px">' + esc(x.label) + '</span><br><span class="s">' + esc(x.a) + '「' + esc(x.why) + '」</span></li>'; }).join('') + '</ul>';
+  return h + '</div>';
+}
+function apVal(k) { var x = (DATA.appeal.items || []).filter(function (i) { return i.n === k; })[0]; return x ? x.v : ''; }
+function apUnit(k) { return k === '貯金' || k === '年収' ? '万円' : ''; }
+function apOpen(k, draft) {
+  AP = { k: k, busy: 0 };
+  var el = document.createElement('div'); el.className = 'sheet'; el.id = 'sheet';
+  el.onclick = function (e) { var t = document.getElementById('apwhy'); if (e.target === el && AP && !AP.busy && !(t && t.value.trim())) apClose(); };
+  el.innerHTML = '<div class="in" role="dialog" aria-modal="true"><h3>⚖️ ' + esc(k) + 'に異議あり</h3><div class="now">いまの' + esc(k) + ': ' + esc(apVal(k)) + apUnit(k) + '</div>' +
+    '<div class="apwarn">上がる・そのまま・下がる、どれもあり。1日1回だけ。</div>' +
+    '<textarea id="apwhy" maxlength="300" placeholder="' + esc('どうしておかしいと思う?\n例: ' + (APEX[k] || '')) + '"></textarea>' +
+    '<p class="apnote">年表に書いてあることほど、強い証拠になります。</p>' +
+    '<button class="btn" id="apgo" onclick="apSend()">Jev に申し立てる</button><button class="btn2" id="apno" onclick="apClose()">やめる</button></div>';
+  document.body.appendChild(el);
+  if (draft) document.getElementById('apwhy').value = draft;
+}
+function apClose() { if (AP && AP.busy) return; var el = document.getElementById('sheet'); if (el) el.remove(); AP = null; show(DATA); }
+function apErr(t) {
+  var inn = document.querySelector('#sheet .in'); if (!inn) return;
+  var n = inn.querySelector('.aperr') || inn.insertBefore(Object.assign(document.createElement('p'), { className: 'apnote aperr' }), document.getElementById('apgo'));
+  n.style.color = 'var(--bad)'; n.style.fontWeight = '800'; n.textContent = t;
+}
+function apSend() {
+  var why = (document.getElementById('apwhy').value || '').trim(), b = document.getElementById('apgo');
+  if (why.length < 4) return apErr('理由をもう少しだけ書いてね(4文字以上)。');
+  var tok = null;
+  if (!DEMO) {   // IDトークンは期限がある。切れていたら、書いた理由を残して開きなおす
+    tok = liff.getIDToken() || TOKEN; var dec = null; try { dec = liff.getDecodedIDToken(); } catch (e) { }
+    if (!tok || (dec && dec.exp && dec.exp * 1000 < Date.now() + 30000)) { try { localStorage.setItem('apDraft', JSON.stringify({ k: AP.k, why: why })); } catch (e) { } location.reload(); return; }
+  }
+  AP.busy = 1; b.disabled = true; b.textContent = 'Jev が読んでいます…'; document.getElementById('apno').disabled = true;
+  var p = DEMO ? apDemo(AP.k, why) : fetch(CONF.api + '?api=appeal', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ idToken: tok, k: AP.k, why: why }) }).then(function (r) { return r.json(); });
+  p.then(apShow).catch(function () { apShow({ err: 'net' }); });
+}
+var APL = { down2: '大きく下がる', down1: '下がる', same: 'そのまま', up1: '上がる', up2: '大きく上がる' }, APS = { down2: 'ぐっと↓', down1: '下がる', same: 'そのまま', up1: '上がる', up2: 'ぐっと↑' }, APN = { down2: -2, down1: -1, same: 0, up1: 1, up2: 2 };
+var APE = { auth: '本人の確認ができませんでした。いったん閉じて、開きなおしてください。', none: 'まだ人生が始まっていません。', setup: '盤面の設定が終わっていません。', server: 'サーバーでエラーが起きました。少し待ってから、もう一度ためしてください。', net: '通信できませんでした。少し待ってから、もう一度ためしてください。' };
+function apShow(res) {
+  if (AP) AP.busy = 0;
+  if (res.dash) DATA = res.dash;
+  var inn = document.querySelector('#sheet .in'); if (!inn) { show(DATA); return; }
+  if (res.err) {
+    var b = document.getElementById('apgo'); if (b) { b.disabled = false; b.textContent = 'Jev に申し立てる'; }
+    var c = document.getElementById('apno'); if (c) c.disabled = false;
+    if (res.code === 'used' && b) b.style.display = 'none';
+    return apErr(APE[res.err] || res.err);
+  }
+  var r = res.r, up = r.to > r.from, dn = r.to < r.from, col = up ? 'var(--good)' : dn ? 'var(--bad)' : 'var(--sub)', roll = r.roll || r.v;
+  var sub = up ? '年表を読んで、Jev が上げたよ。' : dn ? '年表を読むと、少し高すぎたみたい。' : roll !== r.v ? 'くじは「' + APL[roll] + '」だったけど、もう端なので、そのまま。' : '今回は、いまの数字がちょうどいいって。';
+  inn.innerHTML = '<h3>⚖️ ' + esc(r.k) + 'に異議あり</h3><div class="now">「' + esc(r.why) + '」</div>' +
+    '<div class="verdict" style="color:' + col + '">' + (up ? 'みとめられた!' : dn ? '下がっちゃった…' : 'そのままに決まった') + '</div>' +
+    '<p class="apnote" style="margin-top:0">' + esc(sub) + '</p>' +
+    '<div class="vals">' + esc(r.k) + ' ' + r.from + r.unit + ' → <span style="color:' + col + '">' + r.to + r.unit + '</span></div>' +
+    '<p class="apnote">Jev の読み(この確率でくじを引いた)</p><div class="chips">' + Object.keys(APL).map(function (o) { var me = o === roll, c = APN[o] > 0 ? 'var(--good)' : APN[o] < 0 ? 'var(--bad)' : 'var(--sub)'; return '<div class="' + (me ? 'me' : '') + '"' + (me ? ' style="background:' + c + '"' : '') + '><b>' + Math.round((r.P[o] || 0) * 100) + '%</b>' + APS[o] + '</div>'; }).join('') + '</div>' +
+    '<p class="apnote">年表にも残りました。' + (up || dn ? '30歳の見通しも読みなおしています。' : '') + '</p><button class="btn" onclick="apClose()">盤面にもどる</button>';
+}
+// 見本(?demo=1)のときは、その場でそれらしく返す
+function apDemo(k, why) {
+  return new Promise(function (ok) { setTimeout(function () {
+    var P = { down2: .05, down1: .15, same: .45, up1: .25, up2: .1 }, v = 'up1', from = apVal(k), st = k === '貯金' ? (/中学|高校/.test(DATA.grade) ? 2 : 10) : k === '年収' ? 20 : 3, to = from + st;
+    DATA.appeal.left = 0; DATA.appeal.hist = [{ a: DATA.age, k: k, why: why, from: from, to: to, label: '上がった' }].concat(DATA.appeal.hist || []);
+    DATA.appeal.items.forEach(function (x) { if (x.n === k) x.v = to; });
+    if (k === '貯金') DATA.money = to; (DATA.skills.concat(DATA.gauges)).forEach(function (x) { if (x.n === k) { x.v = to; x.x = Math.min(1, x.x + 0.05); } });
+    ok({ ok: 1, r: { k: k, why: why, from: from, to: to, label: '上がった', v: v, roll: v, P: P, unit: apUnit(k) } });
+  }, 900); });
+}
+// 期限切れで開きなおしたときは、書いた理由を戻す
+function apRestore() {
+  var d = null; try { d = JSON.parse(localStorage.getItem('apDraft') || 'null'); localStorage.removeItem('apDraft'); } catch (e) { }
+  if (d && DATA && DATA.appeal && DATA.appeal.left) { TAB = 'stats'; render(DATA); apOpen(d.k, d.why); }
+}
 var TAB = (location.search.match(/[?&]tab=(\w+)/) || [])[1] || 'life', DATA = null;
 if (TAB === 'board' || TAB === 'chron') TAB = 'life';   // リッチメニューの「盤面」は ?tab=board で来る
 var TABS = [['life', '人生'], ['stats', '力とお金'], ['help', '使い方']];
@@ -205,14 +306,15 @@ function show(D) {
 function load(token) {
   return fetch(CONF.api + '?api=dash', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ idToken: token }) }).then(function (r) { return r.json(); });
 }
-if (/[?&]demo=1/.test(location.search)) {
+var DEMO = /[?&]demo=1/.test(location.search);
+if (DEMO) {
   fetch('demo.json').then(function (r) { return r.json(); }).then(show);
 } else {
   liff.init({ liffId: CONF.liffId }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-    var tok = liff.getIDToken();
+    var tok = liff.getIDToken(); TOKEN = tok;
     if (!tok) return msg('本人の確認ができませんでした。<br>LIFF の Scope に openid が入っているか確かめてください。', 1);
-    return load(tok).then(show);
+    return load(tok).then(show).then(apRestore);
   }).catch(function (e) { msg('読みこめませんでした。<br><span class="muted" style="font-size:12px">' + esc(e && (e.code || e.message) || e) + '</span>', 1); });
 }
 </script>
