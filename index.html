@@ -121,8 +121,8 @@ function board(D) {
   if (D.fut && D.fut.length && !D.fin) h += '<div class="card"><h2>30歳の見通し(Jev の読み)</h2>' + D.fut.map(function (x) { return x.v == null ? '' : '<div class="row"><div class="top"><span>' + esc(x.n) + '</span><b>' + Math.round(x.v * 100) + '%</b></div>' + bar(x.v) + '</div>'; }).join('') + '</div>';
   h += '<div class="card"><h2>いまの暮らし</h2><dl class="facts"><dt>所属</dt><dd>' + esc(D.where) + '</dd><dt>貯金</dt><dd>' + D.money + '万円' + apBtn(D, '貯金') + '</dd>' + (D.income ? '<dt>年収</dt><dd>' + D.income + '万円' + apBtn(D, '年収') + '</dd>' : '') +
     (D.married ? '<dt>家族</dt><dd>結婚している' + (D.partner ? '(' + esc(D.partner) + ')' : '') + '</dd>' : D.partner ? '<dt>恋人</dt><dd>' + esc(D.partner) + '</dd>' : '') + '<dt>住まい</dt><dd>' + esc(D.area) + '</dd></dl></div>';
-  h += '<div class="card"><h2>力(同い年の中で)</h2>' + D.skills.map(function (x) { return '<div class="row"><div class="top"><span class="lab">' + esc(x.n) + apBtn(D, x.n) + '</span><b>' + esc(x.w) + ' <span class="muted" style="font-size:12px">' + x.v + '</span></b></div>' + bar(x.x) + '</div>'; }).join('') + '</div>';
-  h += '<div class="card"><h2>こころと、まわり</h2>' + D.gauges.map(function (x) { return '<div class="row"><div class="top"><span class="lab">' + esc(x.n) + apBtn(D, x.n) + '</span><b>' + x.v + '</b></div>' + bar(x.x, x.n === 'メンタル' && x.v < 35 ? 'var(--bad)' : '') + '</div>'; }).join('') + '</div>';
+  h += '<div class="card"><h2>力 <span class="muted" style="font-weight:700;letter-spacing:0">偏差値・50が平均</span></h2>' + D.skills.map(function (x) { return '<div class="row"><div class="top"><span class="lab">' + esc(x.n) + apBtn(D, x.n) + '</span><b>' + esc(x.w) + ' <span class="muted" style="font-size:12px">' + x.v + '</span></b></div>' + bar(x.x) + '</div>'; }).join('') + '</div>';
+  h += '<div class="card"><h2>こころと、まわり <span class="muted" style="font-weight:700;letter-spacing:0">偏差値・50が平均</span></h2>' + D.gauges.map(function (x) { return '<div class="row"><div class="top"><span class="lab">' + esc(x.n) + apBtn(D, x.n) + '</span><b>' + (x.w ? esc(x.w) + ' <span class="muted" style="font-size:12px">' + x.v + '</span>' : x.v) + '</b></div>' + bar(x.x, x.n === 'メンタル' && x.v < 35 ? 'var(--bad)' : '') + '</div>'; }).join('') + '</div>';
   if (D.people && D.people.length) h += '<div class="card"><h2>出会った人</h2><ul class="rows">' + D.people.map(function (p) { return '<li><span class="n">' + esc(p.name) + '</span> <span class="s">' + esc(p.role) + '</span></li>'; }).join('') + '</ul></div>';
   if (D.appeal && !D.fin) h += apCard(D);
   h += '<div class="card"><h2>家庭(くじ引き)</h2><p style="font-size:14px;line-height:1.7;margin:0">' + esc(D.fam.line) + '<br>世帯年収 ' + D.fam.inc + '万円</p></div>';
@@ -133,6 +133,7 @@ function helpTab() {
     '<p>12歳から30歳まで、ひとりの人生を生きます。家庭はくじ引きで決まります。</p>' +
     '<p>現実の1日が、ゲームの中の1か月。1日に1章ずつ届きます。1章のやりとりは3回まで(大成功・大失敗ならその場で決着)。章が終わると、その月のまとめカードが届いて、続きは明日です。質問はいつでもできます。</p>' +
     '<p>「いまの願い」を1つ持ちます。確率AIの Jev が、その願いがかなう見込みを毎章読みます。どうなるかを決めるのは Jev だけです。</p>' +
+    '<p>力・こころ・まわりの数字は、どれも同い年の中での偏差値です。50がちょうど平均、60で上から16%くらい、40で下から16%くらい。20〜80の間で動きます。</p>' +
     '<p>選択肢の絵文字は、その行動が何に効くかの印です(📚学力・💬人間関係・💴お金・❤️恋・🧠こころ)。良し悪しは出しません。自分の言葉で書いて送ることもできます。</p>' +
     '<h2>メニュー</h2><p><b>今日の章</b>: 今日の1か月を始める・続ける。<b>盤面</b>: このページ。<b>いまの状況</b>: トークで今の様子を聞く。<b>願い</b>: 願いを変える。<b>やり直す</b>: 中学・高校・大学のはじめから、同じ過去でやり直す。<b>新しい人生</b>: 別の家庭・別の人で最初から。</p><h2>異議申し立て</h2><p>「力とお金」の数字がおかしいと思ったら、横の「異議あり」から理由を書いて申し立てられます。トークで「異議 学力 理由」と送ってもかまいません。Jev がこれまでの年表を証拠に読みなおし、上がることも、下がることも、そのままのこともあります。1日1回まで。</p></div>';
 }
